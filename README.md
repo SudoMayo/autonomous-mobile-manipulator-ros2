@@ -22,7 +22,7 @@ https://github.com/user-attachments/assets/2dc71f89-0994-41b3-a905-c52eafc25c26
 | Member | GitHub | Role | Assigned Paths |
 |---|---|---|---|
 | Anshul Yadav | [@SudoMayo](https://github.com/SudoMayo) | Project Lead, Manipulation and Autonomous Mission | `src/amm_moveit_config/`, `src/amm_mission/`, `media/`, `README.md` |
-| Asmi Batto | [@asmib170](https://github.com/asmib170) | Robot Modeling and Mechanical Design | `src/amm_description/` |
+| Asmi Battoo | [@asmib170](https://github.com/asmib170) | Robot Modeling and Mechanical Design | `src/amm_description/` |
 | Shreya Kirdat | [@Shreya91362](https://github.com/Shreya91362) | Simulation and Control Bringup | `src/amm_bringup/` |
 | Laxmi Parab | [@laxmiparab19-hub](https://github.com/laxmiparab19-hub) | Navigation and Localization | `src/amm_navigation/` |
 | Mileesha Vannan | [@mileesha-vannan](https://github.com/mileesha-vannan) | Perception and System Verification | `src/amm_perception/`, `docs/` |
