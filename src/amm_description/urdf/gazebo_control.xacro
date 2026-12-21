@@ -1,0 +1,201 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Wheel traction (high longitudinal grip, low lateral drag for smooth 4WD skid-steering) -->
+  <xacro:macro name="wheel_gazebo_friction" params="prefix">
+    <gazebo reference="${prefix}_wheel_link">
+      <mu1>1.2</mu1>
+      <mu2>0.15</mu2>
+      <fdir1>1 0 0</fdir1>
+      <kp>1000000.0</kp>
+      <kd>100.0</kd>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:wheel_gazebo_friction prefix="front_left"/>
+  <xacro:wheel_gazebo_friction prefix="front_right"/>
+  <xacro:wheel_gazebo_friction prefix="rear_left"/>
+  <xacro:wheel_gazebo_friction prefix="rear_right"/>
+
+  <!-- High-friction gripper pads for reliable object grasping -->
+  <gazebo reference="left_finger_link">
+    <mu1>3.0</mu1>
+    <mu2>3.0</mu2>
+    <kp>100000.0</kp>
+    <kd>10.0</kd>
+  </gazebo>
+  <gazebo reference="right_finger_link">
+    <mu1>3.0</mu1>
+    <mu2>3.0</mu2>
+    <kp>100000.0</kp>
+    <kd>10.0</kd>
+  </gazebo>
+
+  <!-- 2D LiDAR Sensor (298 deg FoV to avoid self-hits on rear arm pedestal) -->
+  <gazebo reference="lidar_link">
+    <sensor name="gpu_lidar" type="gpu_lidar">
+      <pose>0 0 0 0 0 0</pose>
+      <topic>scan</topic>
+      <gz_frame_id>lidar_link</gz_frame_id>
+      <update_rate>15</update_rate>
+      <always_on>1</always_on>
+      <visualize>true</visualize>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-2.60</min_angle>
+            <max_angle>2.60</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.18</min>
+          <max>12.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.008</stddev>
+        </noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- Front RGB-D Camera Sensor -->
+  <gazebo reference="camera_link">
+    <sensor name="rgbd_camera" type="rgbd_camera">
+      <pose>0 0 0 0 0 0</pose>
+      <topic>camera</topic>
+      <gz_frame_id>camera_optical_frame</gz_frame_id>
+      <update_rate>15</update_rate>
+      <always_on>1</always_on>
+      <visualize>true</visualize>
+      <camera>
+        <horizontal_fov>1.22</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.10</near>
+          <far>8.0</far>
+        </clip>
+        <depth_camera>
+          <clip>
+            <near>0.10</near>
+            <far>8.0</far>
+          </clip>
+        </depth_camera>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <!-- Chassis IMU Sensor -->
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <pose>0 0 0 0 0 0</pose>
+      <topic>imu</topic>
+      <gz_frame_id>imu_link</gz_frame_id>
+      <update_rate>50</update_rate>
+      <always_on>1</always_on>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.0005</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.0005</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.0005</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.01</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+
+  <!-- ros2_control Hardware Interface for Gazebo Harmonic -->
+  <ros2_control name="GazeboSimSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+
+    <!-- 4 Drive Wheels -->
+    <joint name="front_left_wheel_joint">
+      <command_interface name="velocity"><param name="min">-15.0</param><param name="max">15.0</param></command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="front_right_wheel_joint">
+      <command_interface name="velocity"><param name="min">-15.0</param><param name="max">15.0</param></command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rear_left_wheel_joint">
+      <command_interface name="velocity"><param name="min">-15.0</param><param name="max">15.0</param></command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rear_right_wheel_joint">
+      <command_interface name="velocity"><param name="min">-15.0</param><param name="max">15.0</param></command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <!-- 4-DOF Robotic Arm -->
+    <joint name="arm_base_joint">
+      <command_interface name="position"><param name="min">-3.14159</param><param name="max">3.14159</param></command_interface>
+      <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="arm_shoulder_joint">
+      <command_interface name="position"><param name="min">-1.57</param><param name="max">2.10</param></command_interface>
+      <state_interface name="position"><param name="initial_value">-0.30</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="arm_elbow_joint">
+      <command_interface name="position"><param name="min">-2.35</param><param name="max">2.35</param></command_interface>
+      <state_interface name="position"><param name="initial_value">1.35</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="arm_wrist_joint">
+      <command_interface name="position"><param name="min">-2.10</param><param name="max">2.10</param></command_interface>
+      <state_interface name="position"><param name="initial_value">0.55</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <!-- 2-Finger Parallel Gripper -->
+    <joint name="left_finger_joint">
+      <command_interface name="position"><param name="min">0.0</param><param name="max">0.042</param></command_interface>
+      <state_interface name="position"><param name="initial_value">0.040</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="right_finger_joint">
+      <command_interface name="position"><param name="min">0.0</param><param name="max">0.042</param></command_interface>
+      <state_interface name="position"><param name="initial_value">0.040</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(arg controllers_yaml)</parameters>
+    </plugin>
+  </gazebo>
+
+
+  <!-- Gazebo Harmonic DetachableJoint for slip-free object transport -->
+  <gazebo>
+    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+      <parent_link>gripper_base_link</parent_link>
+      <child_model>target_cube</child_model>
+      <child_link>link</child_link>
+      <attach_topic>/gripper/attach</attach_topic>
+      <detach_topic>/gripper/detach</detach_topic>
+      <suppress_child_warning>true</suppress_child_warning>
+    </plugin>
+  </gazebo>
+
+</robot>

@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<robot name="amm_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="use_sim" default="false"/>
+  <xacro:arg name="controllers_yaml" default=""/>
+
+  <xacro:include filename="$(find amm_description)/urdf/materials.xacro"/>
+  <xacro:include filename="$(find amm_description)/urdf/inertias.xacro"/>
+  <xacro:include filename="$(find amm_description)/urdf/chassis.xacro"/>
+  <xacro:include filename="$(find amm_description)/urdf/arm.xacro"/>
+  <xacro:include filename="$(find amm_description)/urdf/sensors.xacro"/>
+
+  <xacro:if value="$(arg use_sim)">
+    <xacro:include filename="$(find amm_description)/urdf/gazebo_control.xacro"/>
+  </xacro:if>
+</robot>

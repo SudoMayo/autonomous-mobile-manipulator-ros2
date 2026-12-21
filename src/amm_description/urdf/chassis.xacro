@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="wheel_radius" value="0.10"/>
+  <xacro:property name="wheel_width" value="0.06"/>
+  <xacro:property name="wheel_x_offset" value="0.20"/>
+  <xacro:property name="wheel_y_offset" value="0.23"/>
+
+  <link name="base_footprint"/>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://amm_description/meshes/custom_chassis.stl"/>
+      </geometry>
+      <material name="chassis_slate"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.07" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.62 0.38 0.22"/>
+      </geometry>
+    </collision>
+    <xacro:box_inertia m="18.0" x="0.62" y="0.38" z="0.22">
+      <origin xyz="0 0 0.03" rpy="0 0 0"/>
+    </xacro:box_inertia>
+  </link>
+
+  <xacro:macro name="drive_wheel" params="prefix x_pos y_pos">
+    <link name="${prefix}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="wheel_rubber"/>
+      </visual>
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius * 0.55}" length="${wheel_width + 0.004}"/>
+        </geometry>
+        <material name="hub_metal"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+      <xacro:cylinder_inertia m="1.5" r="${wheel_radius}" h="${wheel_width}">
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      </xacro:cylinder_inertia>
+    </link>
+
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${prefix}_wheel_link"/>
+      <origin xyz="${x_pos} ${y_pos} 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.2" friction="0.1"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:drive_wheel prefix="front_left"  x_pos="${wheel_x_offset}"  y_pos="${wheel_y_offset}"/>
+  <xacro:drive_wheel prefix="front_right" x_pos="${wheel_x_offset}"  y_pos="${-wheel_y_offset}"/>
+  <xacro:drive_wheel prefix="rear_left"   x_pos="${-wheel_x_offset}" y_pos="${wheel_y_offset}"/>
+  <xacro:drive_wheel prefix="rear_right"  x_pos="${-wheel_x_offset}" y_pos="${-wheel_y_offset}"/>
+</robot>

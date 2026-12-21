@@ -1,0 +1,197 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <joint name="arm_mount_plate_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="arm_mount_plate_link"/>
+    <origin xyz="0.02 0 0.18" rpy="0 0 0"/>
+  </joint>
+
+  <link name="arm_mount_plate_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://amm_description/meshes/arm_mount_base.stl"/>
+      </geometry>
+      <material name="mount_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.015" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.11" length="0.03"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertia m="1.2" r="0.11" h="0.03">
+      <origin xyz="0 0 0.015" rpy="0 0 0"/>
+    </xacro:cylinder_inertia>
+  </link>
+
+  <joint name="arm_base_joint" type="revolute">
+    <parent link="arm_mount_plate_link"/>
+    <child link="arm_pedestal_link"/>
+    <origin xyz="0 0 0.03" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.14159" upper="3.14159" effort="80.0" velocity="1.5"/>
+    <dynamics damping="0.5" friction="0.1"/>
+  </joint>
+
+  <link name="arm_pedestal_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://amm_description/meshes/arm_pedestal.stl"/>
+      </geometry>
+      <material name="arm_silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.18" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.065" length="0.36"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertia m="2.0" r="0.065" h="0.36">
+      <origin xyz="0 0 0.18" rpy="0 0 0"/>
+    </xacro:cylinder_inertia>
+  </link>
+
+  <joint name="arm_shoulder_joint" type="revolute">
+    <parent link="arm_pedestal_link"/>
+    <child link="arm_upper_link"/>
+    <origin xyz="0 0 0.35" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.57" upper="2.10" effort="80.0" velocity="1.5"/>
+    <dynamics damping="0.5" friction="0.1"/>
+  </joint>
+
+  <link name="arm_upper_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      <geometry><cylinder radius="0.042" length="0.065"/></geometry>
+      <material name="joint_orange"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.17" rpy="0 0 0"/>
+      <geometry><box size="0.055 0.055 0.34"/></geometry>
+      <material name="arm_silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.17" rpy="0 0 0"/>
+      <geometry><box size="0.058 0.058 0.34"/></geometry>
+    </collision>
+    <xacro:box_inertia m="1.4" x="0.058" y="0.058" z="0.34">
+      <origin xyz="0 0 0.17" rpy="0 0 0"/>
+    </xacro:box_inertia>
+  </link>
+
+  <joint name="arm_elbow_joint" type="revolute">
+    <parent link="arm_upper_link"/>
+    <child link="arm_forearm_link"/>
+    <origin xyz="0 0 0.34" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.35" upper="2.35" effort="60.0" velocity="1.5"/>
+    <dynamics damping="0.4" friction="0.1"/>
+  </joint>
+
+  <link name="arm_forearm_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      <geometry><cylinder radius="0.036" length="0.060"/></geometry>
+      <material name="joint_orange"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.14" rpy="0 0 0"/>
+      <geometry><box size="0.045 0.045 0.28"/></geometry>
+      <material name="arm_silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.14" rpy="0 0 0"/>
+      <geometry><box size="0.048 0.048 0.28"/></geometry>
+    </collision>
+    <xacro:box_inertia m="1.0" x="0.048" y="0.048" z="0.28">
+      <origin xyz="0 0 0.14" rpy="0 0 0"/>
+    </xacro:box_inertia>
+  </link>
+
+  <joint name="arm_wrist_joint" type="revolute">
+    <parent link="arm_forearm_link"/>
+    <child link="gripper_base_link"/>
+    <origin xyz="0 0 0.28" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.10" upper="2.10" effort="40.0" velocity="2.0"/>
+    <dynamics damping="0.3" friction="0.05"/>
+  </joint>
+
+  <link name="gripper_base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+      <geometry><cylinder radius="0.028" length="0.050"/></geometry>
+      <material name="joint_orange"/>
+    </visual>
+    <visual>
+      <origin xyz="0 0 0.035" rpy="0 0 0"/>
+      <geometry><box size="0.04 0.13 0.035"/></geometry>
+      <material name="gripper_dark"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.035" rpy="0 0 0"/>
+      <geometry><box size="0.04 0.13 0.035"/></geometry>
+    </collision>
+    <xacro:box_inertia m="0.35" x="0.04" y="0.13" z="0.035">
+      <origin xyz="0 0 0.035" rpy="0 0 0"/>
+    </xacro:box_inertia>
+  </link>
+
+  <joint name="left_finger_joint" type="prismatic">
+    <parent link="gripper_base_link"/>
+    <child link="left_finger_link"/>
+    <origin xyz="0 0.010 0.052" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0.0" upper="0.042" effort="30.0" velocity="0.2"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+
+  <link name="left_finger_link">
+    <visual>
+      <origin xyz="0 0 0.045" rpy="0 0 0"/>
+      <geometry><box size="0.024 0.012 0.090"/></geometry>
+      <material name="arm_silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.045" rpy="0 0 0"/>
+      <geometry><box size="0.024 0.012 0.090"/></geometry>
+    </collision>
+    <xacro:box_inertia m="0.08" x="0.024" y="0.012" z="0.090">
+      <origin xyz="0 0 0.045" rpy="0 0 0"/>
+    </xacro:box_inertia>
+  </link>
+
+  <joint name="right_finger_joint" type="prismatic">
+    <parent link="gripper_base_link"/>
+    <child link="right_finger_link"/>
+    <origin xyz="0 -0.010 0.052" rpy="0 0 0"/>
+    <axis xyz="0 -1 0"/>
+    <limit lower="0.0" upper="0.042" effort="30.0" velocity="0.2"/>
+    <dynamics damping="0.2" friction="0.1"/>
+  </joint>
+
+  <link name="right_finger_link">
+    <visual>
+      <origin xyz="0 0 0.045" rpy="0 0 0"/>
+      <geometry><box size="0.024 0.012 0.090"/></geometry>
+      <material name="arm_silver"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.045" rpy="0 0 0"/>
+      <geometry><box size="0.024 0.012 0.090"/></geometry>
+    </collision>
+    <xacro:box_inertia m="0.08" x="0.024" y="0.012" z="0.090">
+      <origin xyz="0 0 0.045" rpy="0 0 0"/>
+    </xacro:box_inertia>
+  </link>
+
+  <joint name="gripper_tcp_joint" type="fixed">
+    <parent link="gripper_base_link"/>
+    <child link="gripper_tcp"/>
+    <origin xyz="0 0 0.115" rpy="0 0 0"/>
+  </joint>
+  <link name="gripper_tcp"/>
+</robot>
