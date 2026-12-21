@@ -1,38 +1,72 @@
 # Autonomous Mobile Manipulator (ROS 2 Jazzy + Gazebo Harmonic)
 
-An autonomous mobile manipulator simulated in **Gazebo Harmonic** and **ROS 2 Jazzy**. The robot navigates an indoor lab arena, detects a red target cube with an RGB-D camera, picks it up using a 4-DOF arm and 2-finger parallel gripper, transports it to a drop-off table, places it onto a green target mat using 2D LiDAR alignment, and returns home.
+An autonomous mobile manipulator simulated in **Gazebo Harmonic** and **ROS 2 Jazzy**. The robot navigates a cluttered indoor lab arena, detects a red target cube with a chassis-mounted RGB-D camera, picks it up with a 4-DOF revolute arm and 2-finger parallel gripper, transports it to a drop-off table, aligns with 2D LiDAR to place it onto a green target mat, and returns home.
 
 ## Demo Video
 
-- Full autonomous run: [media/demo.mp4](media/demo.mp4)
+- Full autonomous mission run: [media/demo.mp4](media/demo.mp4)
 
-## Key Capabilities
+## Project Objectives
 
-1. **Autonomous Indoor Navigation (Nav2 + EKF + AMCL):** Routes around static obstacles (`center_divider`, `east_crate`, walls) using fused wheel odometry and IMU data alongside 2D LiDAR localization.
-2. **RGB-D Object Detection & Visual Servoing:** Detects `target_cube` via HSV segmentation and depth back-projection, publishes its 3D pose on `/target_object_pose` through `tf2`, and aligns the base to `x = 0.50 m` before grasping.
-3. **Top-Down Analytical IK & MoveIt 2 Manipulation:** Computes exact 4-DOF top-down joint angles (`compute_top_down_ik`) and executes collision-checked trajectories through MoveIt 2 `move_group` with a 2-finger parallel gripper and attach/detach control.
-4. **Safe Transport:** Tucks the arm into a compact `carry_arm` posture while Nav2 travels from `Pick-Up Station (2.22, 1.80)` to `Drop-Off Station (2.22, -1.80)`.
-5. **LiDAR-Guided Drop-Off & Return Home:** Measures the physical front face of `dropoff_table` from `/scan` in `base_link`, aligns using a 5-scan median at `front_x = 0.40 m`, releases gently onto the green mat at `z = 0.345 m`, lifts vertically, backs away, and returns to `Home Zone (0.00, 0.00)`.
+1. **Autonomous Navigation:** Move through an indoor obstacle arena (`room_walls`, `center_divider`, `east_crate`) using Nav2, AMCL, and EKF sensor fusion.
+2. **Object Detection and Approach:** Locate `target_cube` on `pickup_table` via RGB-D HSV segmentation and depth back-projection, then visually servo the base into grasping range.
+3. **Autonomous Grasping:** Compute analytical top-down inverse kinematics for the 4-DOF arm and execute collision-checked pick trajectories through MoveIt 2.
+4. **Object Transport:** Tuck the arm into a compact `carry_arm` posture and navigate safely to the drop-off station.
+5. **Placement and Return Home:** Align to the physical front edge of `dropoff_table` with 2D LiDAR, release the cube gently onto `dropoff_mat`, retract vertically, and return to `(0.00, 0.00)`.
 
-## Robot & Environment Specs
+## Team and Module Ownership
+
+| Member | GitHub | Role | Assigned Paths |
+|---|---|---|---|
+| Anshul Yadav | [@SudoMayo](https://github.com/SudoMayo) | Project Lead, Manipulation and Autonomous Mission | `src/amm_moveit_config/`, `src/amm_mission/`, `media/`, `README.md` |
+| Asmi B. | [@asmib170](https://github.com/asmib170) | Robot Modeling and Mechanical Design | `src/amm_description/` |
+| Shreya | [@Shreya91362](https://github.com/Shreya91362) | Simulation and Control Bringup | `src/amm_bringup/` |
+| Laxmi | [@laxmiparab19-hub](https://github.com/laxmiparab19-hub) | Navigation and Localization | `src/amm_navigation/` |
+| Mileesha | [@mileesha-vannan](https://github.com/mileesha-vannan) | Perception and System Verification | `src/amm_perception/`, `docs/` |
+
+## Robot and Simulation Specifications
 
 | Component | Details |
 |---|---|
-| Middleware & Sim | ROS 2 Jazzy, Gazebo Harmonic (`gz sim`), `ros_gz_bridge`, `gz_ros2_control` |
+| Middleware and Simulator | ROS 2 Jazzy, Gazebo Harmonic (`gz sim`), `ros_gz_sim`, `ros_gz_bridge`, `gz_ros2_control` |
 | Mobile Base | 4-wheel differential drive (`diff_drive_controller`), `base_footprint -> base_link` |
-| Robotic Arm | 4 revolute joints (`arm_base_joint`, `arm_shoulder_joint`, `arm_elbow_joint`, `arm_wrist_joint`) |
+| Robotic Arm | 4 revolute joints (`arm_base_joint`, `arm_shoulder_joint`, `arm_elbow_joint`, `arm_wrist_joint`) on a vertical pedestal |
 | End Effector | 2-finger parallel gripper (`left_finger_joint`, `right_finger_joint`, `gripper_tcp`) |
 | Sensors | Top-mounted 2D LiDAR (`/scan`), chassis RGB-D camera, onboard IMU |
-| Navigation Stack | Nav2 (AMCL, NavfnPlanner, global/local costmaps) + `robot_localization` EKF |
-| Manipulation Stack | MoveIt 2 (`move_group`) + analytical top-down IK (`shoulder_x = 0.02`, `shoulder_z = 0.56`, `l1 = 0.34`, `l2 = 0.28`, `l3 = 0.115`) |
-| Arena (`indoor_lab.sdf`) | `home_pad`, `center_divider`, `east_crate`, `pickup_table (3.40, 1.80)`, `dropoff_table (3.40, -1.80)` with green `dropoff_mat (0.52 x 0.68 m)` |
+| Navigation Stack | Nav2 (AMCL, NavfnPlanner, global and local costmaps) with `robot_localization` EKF |
+| Manipulation Stack | MoveIt 2 (`move_group`) with analytical top-down IK (`shoulder_x = 0.02 m`, `shoulder_z = 0.56 m`, `l1 = 0.34 m`, `l2 = 0.28 m`, `l3 = 0.115 m`) |
+| Arena (`indoor_lab.sdf`) | `home_pad (0.00, 0.00)`, `center_divider`, `east_crate`, `pickup_table (3.40, 1.80)`, `dropoff_table (3.40, -1.80)` with green `dropoff_mat (0.52 x 0.68 m)` |
+
+## Autonomous Mission Pipeline
+
+`src/amm_mission/scripts/autonomous_mission.py` coordinates all subsystems sequentially:
+
+| Stage | Action | Key Mechanism / Target |
+|---|---|---|
+| Stage 0 | Reset and Home | Detach stale grasp, reset `target_cube` to `(3.18, 1.80, 0.432)`, home arm, open gripper |
+| Stage 1 | Navigate to Pick-Up | Nav2 goal `Pick-Up Station (2.22, 1.80)` |
+| Stage 2 | Detect and Align | RGB-D `/target_object_pose` visual servoing to `x = 0.50 m` (lateral error under `0.025 m`, 8-sample median) |
+| Stage 3 | Pick and Lift | Top-down IK pre-grasp, grasp, close fingers with attach trigger, vertical lift (up to 2 attempts), `carry_arm`, reverse |
+| Stage 4 | Transport | Nav2 goal `Drop-Off Station (2.22, -1.80)` |
+| Stage 5 | Align and Place | 2D LiDAR `/scan` in `base_link` (`0.25 < px < 1.60`, `|py| < 0.65`) to `front_x = 0.40 m`, 5-scan median, place at `x_place = clamp(front_x + 0.17, 0.48, 0.585)`, `z = 0.345 m`, detach, open fingers, vertical retract, reverse `3.2 s` |
+| Stage 6 | Return Home | Nav2 goal `Home Zone (0.00, 0.00)` |
+
+## Analytical Top-Down Inverse Kinematics
+
+A 4-DOF serial arm cannot satisfy arbitrary 6-DOF poses, so `compute_top_down_ik` computes exact joint targets in `base_link` and sends them as MoveIt 2 `JointConstraint` goals:
+
+- `q1 = atan2(dy, dx)` aligns the arm plane toward the target.
+- `r = hypot(dx, dy)` and `h = (z_tcp + l3) - shoulder_z` (clamped inside `l1 + l2 - 0.015`).
+- `q3 = acos(clamp((r^2 + h^2 - l1^2 - l2^2) / (2 * l1 * l2), -0.98, 0.98))` solves the elbow via the law of cosines.
+- `q2 = atan2(r, h) - atan2(l2 * sin(q3), l1 + l2 * cos(q3))` sets the shoulder pitch.
+- `q4 = pi - q2 - q3` keeps the gripper vertical (top-down) during grasping and placement.
 
 ## Repository Structure
 
 ```text
 autonomous-mobile-manipulator-ros2/
 ├── src/
-│   ├── amm_description/       # URDF/Xacro robot model, chassis, pedestal, arm, gripper, sensors
+│   ├── amm_description/       # URDF/Xacro model, chassis, pedestal, arm, gripper, sensors
 │   ├── amm_bringup/           # Gazebo Harmonic world, ros_gz_bridge, ros2_control, cmd_vel_relay
 │   ├── amm_navigation/        # Nav2 params, AMCL, EKF config, occupancy map, RViz config
 │   ├── amm_perception/        # RGB-D object_detector.py node and TF2 3D pose estimation
@@ -41,7 +75,7 @@ autonomous-mobile-manipulator-ros2/
 ├── docs/
 │   ├── architecture.md        # System architecture, frames, and control flow
 │   ├── testing_and_results.md # Verification summary and engineering fixes
-│   └── diagrams/              # TF tree PDF/Graphviz and active ROS 2 snapshots
+│   └── diagrams/              # TF tree PDF/Graphviz and active ROS 2 node/topic/controller dumps
 ├── media/
 │   └── demo.mp4               # Full autonomous mission recording
 ├── .gitignore
@@ -50,14 +84,14 @@ autonomous-mobile-manipulator-ros2/
 
 ## Prerequisites
 
-- Ubuntu 24.04 (or a `ros-jazzy` Distrobox container on Fedora/other Linux)
+- Ubuntu 24.04 (or a `ros-jazzy` Distrobox container on Fedora or other Linux)
 - ROS 2 Jazzy Desktop with `ros_gz_sim`, `ros_gz_bridge`, `gz_ros2_control`, `ros2_control`, `ros2_controllers`
 - Nav2 (`navigation2`, `nav2_bringup`), `robot_localization`, MoveIt 2 (`moveit`)
 - Gazebo Harmonic (`gz sim`), Python 3 (`numpy`, OpenCV / `cv_bridge`)
 
 ## Build Instructions
 
-Clone directly into `~/amm_ws` and build with `colcon`:
+Clone directly into `~/amm_ws` and build with `colcon` (all 6 packages under `src/` are required for the full build):
 
 ```bash
 git clone https://github.com/SudoMayo/autonomous-mobile-manipulator-ros2.git ~/amm_ws
@@ -66,7 +100,7 @@ colcon build --symlink-install --cmake-args -DPython3_EXECUTABLE=/usr/bin/python
 source ~/amm_ws/install/setup.bash
 ```
 
-For a fast rebuild of one package (example: `amm_mission`):
+Fast rebuild for a single package (example: `amm_mission`):
 
 ```bash
 cd ~/amm_ws
@@ -83,7 +117,7 @@ source ~/amm_ws/install/setup.bash
 ros2 launch amm_mission full_system.launch.py
 ```
 
-Wait roughly 15 to 20 seconds until one Gazebo Sim window and one RViz2 window open and Nav2 prints `Managed nodes are active`. Keep Tab 1 running.
+Wait roughly 15 to 20 seconds until one Gazebo Sim window and one RViz2 window open and Nav2 logs `Managed nodes are active`. Keep Tab 1 running.
 
 ### Tab 2: Run the Autonomous Mission
 
@@ -99,13 +133,14 @@ Expected completion log in Tab 2:
 [INFO] [autonomous_mission]: Action servers ready.
 [INFO] [autonomous_mission]: [NAV2] -> Pick-Up Station (2.22, 1.80) [attempt 1]
 [INFO] [autonomous_mission]: [NAV2] -> Drop-Off Station (2.22, -1.80) [attempt 1]
+[INFO] [autonomous_mission]: [DROP-OFF] LiDAR start: front_x=...m, center_y=...m -> target front_x=0.40m
 [INFO] [autonomous_mission]: [DROP-OFF] LiDAR final (5-scan median): front_x=0.40...m, center_y=...m -> arm target=(0.57..., ...)
 [INFO] [autonomous_mission]: [PLACE] Moving arm to (0.57..., ..., 0.345)
 [INFO] [autonomous_mission]: [NAV2] -> Home Zone (0.00, 0.00) [attempt 1]
 [INFO] [autonomous_mission]: MISSION SUCCEEDED: ALL 5 OBJECTIVES DONE!
 ```
 
-## Diagnostics & Verification
+## Diagnostics and Verification Artifacts
 
 Run these in Tab 2 while Tab 1 is active:
 
@@ -118,17 +153,23 @@ ros2 control list_controllers
 ros2 run rqt_graph rqt_graph
 ```
 
-See [docs/architecture.md](docs/architecture.md), [docs/testing_and_results.md](docs/testing_and_results.md), and [docs/diagrams/tf_tree.pdf](docs/diagrams/tf_tree.pdf) for full system snapshots.
+Saved documentation and runtime snapshots:
 
-## Troubleshooting
+- [docs/architecture.md](docs/architecture.md)
+- [docs/testing_and_results.md](docs/testing_and_results.md)
+- [docs/diagrams/tf_tree.pdf](docs/diagrams/tf_tree.pdf)
+- [docs/diagrams/active_nodes.txt](docs/diagrams/active_nodes.txt)
+- [docs/diagrams/active_topics.txt](docs/diagrams/active_topics.txt)
+- [docs/diagrams/active_controllers.txt](docs/diagrams/active_controllers.txt)
 
-**Simulation clock jump (`Detected jump back in time`) or duplicate Gazebo windows:**
-Clean up stale background processes before relaunching Tab 1:
+## Key Engineering Notes and Troubleshooting
+
+- **Simulation clock jump (`Detected jump back in time`) or duplicate Gazebo windows:** Clear stale background processes before relaunching Tab 1:
 
 ```bash
 pkill -9 -f "gz sim|gzserver|gzclient|ruby.*gz|rviz2|move_group|controller_server|planner_server|bt_navigator|amcl|ekf_node|robot_state_publisher|parameter_bridge|cmd_vel_relay|object_detector" 2>/dev/null || true
 sleep 2
 ```
 
-**Drop-off alignment:**
-The mission reads live 2D LiDAR scans in `base_link` rather than raw AMCL map coordinates at `dropoff_table`, keeping placement steady even when global localization drifts.
+- **Drop-off alignment vs. AMCL drift:** Map-frame drop-off coordinates stopped short when global localization drifted by 20 to 25 cm. Switching Stage 5 to live 2D LiDAR servoing in `base_link` locked onto the physical front edge of `dropoff_table` at `0.40 m` across back-to-back runs.
+- **Release height calibration (`base_footprint` vs. `base_link`):** Because `base_link` sits above the floor by `wheel_radius`, releasing at `z = 0.345 m` in `base_link` over the enlarged green mat (`0.52 x 0.68 m`) avoids dropping too high and bouncing the cube off the table edge.
