@@ -4,8 +4,10 @@ An autonomous mobile manipulator simulated in **Gazebo Harmonic** and **ROS 2 Ja
 
 ## Demo Video and Project Report
 
-- **Full Autonomous Mission Demo:** [media/demo.mp4](media/demo.mp4)
+https://github.com/user-attachments/assets/2dc71f89-0994-41b3-a905-c52eafc25c26
+
 - **Final Project Report (PDF):** [docs/AMM_Project_Report.pdf](docs/AMM_Project_Report.pdf)
+- **Downloadable Video File:** [media/demo.mp4](media/demo.mp4)
 
 ## Project Objectives
 
