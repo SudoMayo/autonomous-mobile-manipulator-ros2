@@ -2,9 +2,10 @@
 
 An autonomous mobile manipulator simulated in **Gazebo Harmonic** and **ROS 2 Jazzy**. The robot navigates a cluttered indoor lab arena, detects a red target cube with a chassis-mounted RGB-D camera, picks it up with a 4-DOF revolute arm and 2-finger parallel gripper, transports it to a drop-off table, aligns with 2D LiDAR to place it onto a green target mat, and returns home.
 
-## Demo Video
+## Demo Video and Project Report
 
-- Full autonomous mission run: [media/demo.mp4](media/demo.mp4)
+- **Full Autonomous Mission Demo:** [media/demo.mp4](media/demo.mp4)
+- **Final Project Report (PDF):** [docs/AMM_Project_Report.pdf](docs/AMM_Project_Report.pdf)
 
 ## Project Objectives
 
@@ -16,13 +17,13 @@ An autonomous mobile manipulator simulated in **Gazebo Harmonic** and **ROS 2 Ja
 
 ## Team and Module Ownership
 
-| Member | GitHub | Role | Assigned Paths |
-|---|---|---|---|
-| Anshul Yadav | [@SudoMayo](https://github.com/SudoMayo) | Project Lead, Manipulation and Autonomous Mission | `src/amm_moveit_config/`, `src/amm_mission/`, `media/`, `README.md` |
-| Asmi B. | [@asmib170](https://github.com/asmib170) | Robot Modeling and Mechanical Design | `src/amm_description/` |
-| Shreya | [@Shreya91362](https://github.com/Shreya91362) | Simulation and Control Bringup | `src/amm_bringup/` |
-| Laxmi | [@laxmiparab19-hub](https://github.com/laxmiparab19-hub) | Navigation and Localization | `src/amm_navigation/` |
-| Mileesha | [@mileesha-vannan](https://github.com/mileesha-vannan) | Perception and System Verification | `src/amm_perception/`, `docs/` |
+| Member | Roll Number | GitHub | Role | Assigned Paths |
+|---|---|---|---|---|
+| Anshul Yadav | `2024SEPVUGP0040` | [@SudoMayo](https://github.com/SudoMayo) | Project Lead, Manipulation and Autonomous Mission | `src/amm_moveit_config/`, `src/amm_mission/`, `media/`, `README.md` |
+| Asmi Batto | `2024SEPVUGP0015` | [@asmib170](https://github.com/asmib170) | Robot Modeling and Mechanical Design | `src/amm_description/` |
+| Shreya Kirdat | `2024SEPVUGP0095` | [@Shreya91362](https://github.com/Shreya91362) | Simulation and Control Bringup | `src/amm_bringup/` |
+| Laxmi Parab | `2024SEPVUGP0028` | [@laxmiparab19-hub](https://github.com/laxmiparab19-hub) | Navigation and Localization | `src/amm_navigation/` |
+| Mileesha Vannan | `2024SEPVUGP0019` | [@mileesha-vannan](https://github.com/mileesha-vannan) | Perception and System Verification | `src/amm_perception/`, `docs/` |
 
 ## Robot and Simulation Specifications
 
@@ -30,6 +31,7 @@ An autonomous mobile manipulator simulated in **Gazebo Harmonic** and **ROS 2 Ja
 |---|---|
 | Middleware and Simulator | ROS 2 Jazzy, Gazebo Harmonic (`gz sim`), `ros_gz_sim`, `ros_gz_bridge`, `gz_ros2_control` |
 | Mobile Base | 4-wheel differential drive (`diff_drive_controller`), `base_footprint -> base_link` |
+| Custom Mechanical Parts | Custom-generated STL meshes (`custom_chassis.stl`, `arm_pedestal.stl`, `arm_mount_base.stl`, `lidar_mount.stl`) via `generate_custom_meshes.py` |
 | Robotic Arm | 4 revolute joints (`arm_base_joint`, `arm_shoulder_joint`, `arm_elbow_joint`, `arm_wrist_joint`) on a vertical pedestal |
 | End Effector | 2-finger parallel gripper (`left_finger_joint`, `right_finger_joint`, `gripper_tcp`) |
 | Sensors | Top-mounted 2D LiDAR (`/scan`), chassis RGB-D camera, onboard IMU |
@@ -66,16 +68,17 @@ A 4-DOF serial arm cannot satisfy arbitrary 6-DOF poses, so `compute_top_down_ik
 ```text
 autonomous-mobile-manipulator-ros2/
 ├── src/
-│   ├── amm_description/       # URDF/Xacro model, chassis, pedestal, arm, gripper, sensors
-│   ├── amm_bringup/           # Gazebo Harmonic world, ros_gz_bridge, ros2_control, cmd_vel_relay
-│   ├── amm_navigation/        # Nav2 params, AMCL, EKF config, occupancy map, RViz config
+│   ├── amm_description/       # URDF/Xacro model, custom STL meshes, arm, gripper, sensors
+│   ├── amm_bringup/           # Gazebo Harmonic world, ros_gz_bridge, ros2_control, EKF, cmd_vel_relay
+│   ├── amm_navigation/        # Nav2 params, SLAM params, occupancy map, RViz config
 │   ├── amm_perception/        # RGB-D object_detector.py node and TF2 3D pose estimation
 │   ├── amm_moveit_config/     # MoveIt 2 SRDF, kinematics, joint limits, controller configs
 │   └── amm_mission/           # full_system.launch.py and autonomous_mission.py controller
 ├── docs/
+│   ├── AMM_Project_Report.pdf # Final project report
 │   ├── architecture.md        # System architecture, frames, and control flow
 │   ├── testing_and_results.md # Verification summary and engineering fixes
-│   └── diagrams/              # TF tree PDF/Graphviz and active ROS 2 node/topic/controller dumps
+│   └── diagrams/              # TF tree PDF/PNG/Graphviz and active ROS 2 snapshots
 ├── media/
 │   └── demo.mp4               # Full autonomous mission recording
 ├── .gitignore
@@ -91,7 +94,7 @@ autonomous-mobile-manipulator-ros2/
 
 ## Build Instructions
 
-Clone directly into `~/amm_ws` and build with `colcon` (all 6 packages under `src/` are required for the full build):
+Clone directly into `~/amm_ws` and build with `colcon`:
 
 ```bash
 git clone https://github.com/SudoMayo/autonomous-mobile-manipulator-ros2.git ~/amm_ws
@@ -155,12 +158,17 @@ ros2 run rqt_graph rqt_graph
 
 Saved documentation and runtime snapshots:
 
+- [docs/AMM_Project_Report.pdf](docs/AMM_Project_Report.pdf)
 - [docs/architecture.md](docs/architecture.md)
 - [docs/testing_and_results.md](docs/testing_and_results.md)
 - [docs/diagrams/tf_tree.pdf](docs/diagrams/tf_tree.pdf)
 - [docs/diagrams/active_nodes.txt](docs/diagrams/active_nodes.txt)
 - [docs/diagrams/active_topics.txt](docs/diagrams/active_topics.txt)
 - [docs/diagrams/active_controllers.txt](docs/diagrams/active_controllers.txt)
+
+### Transform Tree Preview
+
+![TF Tree](docs/diagrams/tf_tree.png)
 
 ## Key Engineering Notes and Troubleshooting
 
