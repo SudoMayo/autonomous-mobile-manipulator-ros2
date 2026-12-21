@@ -1,0 +1,26 @@
+digraph G {
+"odom" -> "base_footprint"[label=" Broadcaster: default_authority\nAverage rate: 50.202\nBuffer length: 4.96\nMost recent transform: 39.4\nOldest transform: 34.44\n"];
+"map" -> "odom"[label=" Broadcaster: default_authority\nAverage rate: 15.208\nBuffer length: 4.866\nMost recent transform: 39.834\nOldest transform: 34.968\n"];
+"arm_mount_plate_link" -> "arm_pedestal_link"[label=" Broadcaster: default_authority\nAverage rate: 19.298\nBuffer length: 2.85\nMost recent transform: 39.4\nOldest transform: 36.55\n"];
+"base_link" -> "arm_mount_plate_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"arm_upper_link" -> "arm_forearm_link"[label=" Broadcaster: default_authority\nAverage rate: 19.298\nBuffer length: 2.85\nMost recent transform: 39.4\nOldest transform: 36.55\n"];
+"arm_pedestal_link" -> "arm_upper_link"[label=" Broadcaster: default_authority\nAverage rate: 19.298\nBuffer length: 2.85\nMost recent transform: 39.4\nOldest transform: 36.55\n"];
+"arm_forearm_link" -> "gripper_base_link"[label=" Broadcaster: default_authority\nAverage rate: 19.298\nBuffer length: 2.85\nMost recent transform: 39.4\nOldest transform: 36.55\n"];
+"base_link" -> "front_left_wheel_link"[label=" Broadcaster: default_authority\nAverage rate: 19.298\nBuffer length: 2.85\nMost recent transform: 39.4\nOldest transform: 36.55\n"];
+"base_footprint" -> "base_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "front_right_wheel_link"[label=" Broadcaster: default_authority\nAverage rate: 19.298\nBuffer length: 2.85\nMost recent transform: 39.4\nOldest transform: 36.55\n"];
+"gripper_base_link" -> "left_finger_link"[label=" Broadcaster: default_authority\nAverage rate: 19.298\nBuffer length: 2.85\nMost recent transform: 39.4\nOldest transform: 36.55\n"];
+"base_link" -> "rear_left_wheel_link"[label=" Broadcaster: default_authority\nAverage rate: 19.298\nBuffer length: 2.85\nMost recent transform: 39.4\nOldest transform: 36.55\n"];
+"base_link" -> "rear_right_wheel_link"[label=" Broadcaster: default_authority\nAverage rate: 19.298\nBuffer length: 2.85\nMost recent transform: 39.4\nOldest transform: 36.55\n"];
+"gripper_base_link" -> "right_finger_link"[label=" Broadcaster: default_authority\nAverage rate: 19.298\nBuffer length: 2.85\nMost recent transform: 39.4\nOldest transform: 36.55\n"];
+"base_link" -> "camera_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"camera_link" -> "camera_optical_frame"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"gripper_base_link" -> "gripper_tcp"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "imu_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"lidar_mount_link" -> "lidar_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"base_link" -> "lidar_mount_link"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+edge [style=invis];
+ subgraph cluster_legend { style=bold; color=black; label ="view_frames Result";
+"Recorded at time: 1797845659.611681"[ shape=plaintext ] ;
+}->"map";
+}
